@@ -1,0 +1,76 @@
+
+//--------------------------------------------------------------------
+//
+//	サンプル３：画像を平滑化するプログラム
+//		目的：　画像の平滑化方法を学ぶ
+//      課題１： 平滑化する範囲を変えて，違いを確認する．
+//      課題２： 平滑化の方法を変えて違いを比較する．
+//
+//--------------------------------------------------------------------
+
+#include "stdafx.h"
+// stdafx.h にOpenCVのおまじないを追記している
+
+
+int main(int argc, char* argv[])
+{
+	// ファイルを読み込む
+	char*   source_file = "../../sample_image/A.png";
+	IplImage*  source_image = cvLoadImage(source_file, CV_LOAD_IMAGE_COLOR);
+	if (source_image == NULL){
+		printf("ファイル %s を開くことができません．\n", source_file);   return 1;
+	}
+
+	// ウィンドウを作成する
+	cvNamedWindow("Image", CV_WINDOW_AUTOSIZE);
+
+	// 画像を表示する
+	cvShowImage("Image", source_image);
+	
+	// キーが押されるまで待つ．
+	cvWaitKey(0);
+
+	// 結果を保存するために，入力画像と同じ大きさの画像領域を確保する
+	IplImage*	smooth_image = cvCreateImage(cvGetSize(source_image), IPL_DEPTH_8U, 3);
+		// １番目の引数：　入力画像の大きさを指定する．
+		//					cvGetSize() は引数の画像の大きさを返す関数なので，入力画像と同じ大きさになる
+		// ２番目の引数：　１プレーン（濃淡，赤，青，緑）のビット数．
+		// ３番目の引数：　プレーンの数
+		//               　上では，R,G,B各8ビットの画像領域を確保することになる．
+
+
+	// 入力画像を平滑化する
+	cvSmooth(source_image, smooth_image, CV_BLUR, 9, 9);
+		// １番目の引数：　元の画像
+		// ２番目の引数：　平滑化後の画像
+		// ３番目の引数：　平滑化の方法
+		//					CV_BLUR：単純平滑化
+		//                      パラメータ１（X方向）×パラメータ２（Y方向）の範囲を平滑化する
+		//					CV_GAUSSIAN：ガウシアン平滑化
+		//                      パラメータ１（X方向）×パラメータ２（Y方向）の範囲を
+		//                      標準偏差を　パラメータ３　で平滑化する．
+		//                      パラメータ３　を指定しないと，フィルタサイズから自動計算される．
+		//					CV_MEDIAN：メディアン（中央値）フィルタ
+		//                      パラメータ１（X方向）×パラメータ２（Y方向）の中央値を求める
+		// ４番目以降の引数：　平滑化のパラメータ
+
+	// 平滑化した画像を表示する
+	cvShowImage("Image", smooth_image);
+
+	// 画像を保存する
+	cvSaveImage("smooth_image.png", smooth_image);
+		// １番目の引数：　保存する名前．画像の形式は「拡張子」で指定する．
+		// ２番目の引数：　保存する画像
+
+	// キーが押されるまで待つ．
+	cvWaitKey(0);
+
+	// ウィンドウを開放する
+	cvDestroyWindow("Image");
+
+	// 画像の領域を開放する
+	cvReleaseImage(&source_image);
+	cvReleaseImage(&smooth_image);
+
+	return 0;
+}
